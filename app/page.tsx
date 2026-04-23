@@ -18,6 +18,7 @@ const games: Game[] = [
   { name: "Shatter Step", category: "SKILL", rtp: "97%", hot: true },
   { name: "Flap Fortune", category: "SKILL", rtp: "95%" },
   { name: "Dice", category: "CHANCE", rtp: "98%", hot: true },
+  { name: "Dice Duel", category: "CHANCE", rtp: "97%" },
   { name: "Mines", category: "CHANCE", rtp: "97%" },
   { name: "Ball Drop", category: "CHANCE", rtp: "96%" },
   { name: "The Alchemist", category: "SLOTS", rtp: "96%", hot: true },
