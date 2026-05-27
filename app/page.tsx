@@ -298,8 +298,8 @@ export default function CasinoLobby() {
         <div className="flex items-center gap-2">
           {walletConnected ? (
             <>
-              {/* Wallet Balance */}
-              <button className="flex items-center gap-1.5 bg-surface px-3 py-1.5 rounded-full border border-border hover:border-border/80 transition-colors">
+              {/* Wallet Balance - Solana ready */}
+              <button className="flex items-center gap-2 bg-surface px-4 py-2 rounded-[8px] border border-border hover:border-border/80 transition-colors">
                 <span className="text-foreground text-sm font-medium">${walletBalance.toFixed(2)}</span>
                 <ChevronDown className="w-3.5 h-3.5 text-muted" />
               </button>
@@ -307,24 +307,24 @@ export default function CasinoLobby() {
               {/* Bet Amount */}
               <button 
                 onClick={() => setIsBetOverlayOpen(true)}
-                className="flex items-center gap-1.5 bg-gold/10 px-3 py-1.5 rounded-full border border-gold/30 hover:border-gold/50 transition-colors"
+                className="flex items-center gap-2 bg-gold px-4 py-2 rounded-[8px] hover:bg-gold/90 transition-colors"
               >
-                <span className="text-gold text-sm font-semibold">${selectedBet}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-gold" />
+                <span className="text-black text-sm font-semibold">${selectedBet}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-black/70" />
               </button>
             </>
           ) : (
             <button 
               onClick={() => setWalletConnected(true)}
-              className="px-4 py-1.5 rounded-full border border-gold text-gold text-xs font-semibold hover:bg-gold/10 transition-colors"
+              className="px-4 py-2 rounded-[8px] border border-border bg-surface text-foreground text-sm font-medium hover:bg-surface/80 transition-colors"
             >
-              Connect Wallet
+              Connect
             </button>
           )}
         </div>
 
         {/* Right: Settings */}
-        <button className="p-2 rounded-full bg-surface border border-border hover:border-border/80 transition-colors">
+        <button className="p-2.5 rounded-full bg-surface border border-border hover:border-border/80 transition-colors">
           <Settings className="w-4 h-4 text-muted" />
         </button>
       </header>
