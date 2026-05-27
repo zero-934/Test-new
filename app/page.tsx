@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Home, Gamepad2, History, User, ChevronRight, Zap, Sparkles, Layers } from "lucide-react"
+import { Home, Gamepad2, History, User, ChevronRight, Zap, Sparkles, Layers, ChevronDown, Settings, ArrowLeft, X } from "lucide-react"
 
 type Category = "SKILL" | "CHANCE" | "SLOTS" | "SOON"
 
@@ -188,8 +188,78 @@ function SectionHeader({ title, count }: { title: string; count: number }) {
   )
 }
 
+const betAmounts = [1, 2, 5, 10, 25, 50, 100, 250, 500]
+
+function BetOverlay({ 
+  isOpen, 
+  onClose, 
+  selectedBet, 
+  onSelectBet 
+}: { 
+  isOpen: boolean
+  onClose: () => void
+  selectedBet: number
+  onSelectBet: (bet: number) => void 
+}) {
+  if (!isOpen) return null
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-end justify-center">
+      {/* Backdrop */}
+      <div 
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      
+      {/* Overlay Content */}
+      <div className="relative w-full max-w-md bg-card border-t border-border rounded-t-[20px] p-5 pb-8 animate-in slide-in-from-bottom duration-300">
+        <div className="flex items-center justify-between mb-5">
+          <h3 className="text-lg font-semibold text-foreground">Select Bet Amount</h3>
+          <button 
+            onClick={onClose}
+            className="p-2 rounded-full bg-surface hover:bg-border transition-colors"
+          >
+            <X className="w-4 h-4 text-muted" />
+          </button>
+        </div>
+        
+        <div className="grid grid-cols-3 gap-3">
+          {betAmounts.map((amount) => (
+            <button
+              key={amount}
+              onClick={() => {
+                onSelectBet(amount)
+                onClose()
+              }}
+              className={`py-3 px-4 rounded-[12px] border text-sm font-semibold transition-all ${
+                selectedBet === amount
+                  ? "bg-gold text-black border-gold"
+                  : "bg-surface text-foreground border-border hover:border-gold/50"
+              }`}
+            >
+              ${amount}
+            </button>
+          ))}
+        </div>
+        
+        <div className="mt-5 pt-4 border-t border-border">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted">Current bet</span>
+            <span className="text-gold font-semibold">${selectedBet}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function CasinoLobby() {
   const [activeNav, setActiveNav] = useState(0)
+  const [walletConnected, setWalletConnected] = useState(true)
+  const [walletBalance, setWalletBalance] = useState(428.40)
+  const [selectedBet, setSelectedBet] = useState(10)
+  const [isBetOverlayOpen, setIsBetOverlayOpen] = useState(false)
+  const [showBackButton, setShowBackButton] = useState(false)
 
   const featuredGame = games.find(g => g.featured)!
   const skillGames = games.filter(g => g.category === "SKILL")
@@ -200,20 +270,63 @@ export default function CasinoLobby() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {/* Bet Selection Overlay */}
+      <BetOverlay 
+        isOpen={isBetOverlayOpen}
+        onClose={() => setIsBetOverlayOpen(false)}
+        selectedBet={selectedBet}
+        onSelectBet={setSelectedBet}
+      />
+
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm px-4 py-3 flex items-center justify-between border-b border-border">
-        <span className="text-xl font-light text-foreground tracking-widest uppercase">
-          jett
-        </span>
+        {/* Left: JETT logo / Back button */}
+        <button 
+          className="flex items-center min-w-[60px]"
+          onClick={() => setShowBackButton(!showBackButton)}
+        >
+          {showBackButton ? (
+            <ArrowLeft className="w-5 h-5 text-foreground" />
+          ) : (
+            <span className="text-lg font-light text-foreground tracking-[0.25em] uppercase">
+              jett
+            </span>
+          )}
+        </button>
 
-        <div className="flex items-center gap-3">
-          <div className="bg-surface px-3 py-1.5 rounded-full border border-border">
-            <span className="text-gold text-sm font-semibold">◎ 2.40</span>
-          </div>
-          <button className="px-3 py-1.5 rounded-[8px] border border-gold text-gold text-xs font-semibold hover:bg-gold/10 transition-colors">
-            Connect
-          </button>
+        {/* Center: Wallet Balance & Bet Selector */}
+        <div className="flex items-center gap-2">
+          {walletConnected ? (
+            <>
+              {/* Wallet Balance - Solana ready */}
+              <button className="flex items-center gap-2 bg-surface px-4 py-2 rounded-[8px] border border-border hover:border-border/80 transition-colors">
+                <span className="text-foreground text-sm font-medium">${walletBalance.toFixed(2)}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-muted" />
+              </button>
+              
+              {/* Bet Amount */}
+              <button 
+                onClick={() => setIsBetOverlayOpen(true)}
+                className="flex items-center gap-2 bg-gold px-4 py-2 rounded-[8px] hover:bg-gold/90 transition-colors"
+              >
+                <span className="text-black text-sm font-semibold">${selectedBet}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-black/70" />
+              </button>
+            </>
+          ) : (
+            <button 
+              onClick={() => setWalletConnected(true)}
+              className="px-4 py-2 rounded-[8px] border border-border bg-surface text-foreground text-sm font-medium hover:bg-surface/80 transition-colors"
+            >
+              Connect
+            </button>
+          )}
         </div>
+
+        {/* Right: Settings */}
+        <button className="p-2.5 rounded-full bg-surface border border-border hover:border-border/80 transition-colors">
+          <Settings className="w-4 h-4 text-muted" />
+        </button>
       </header>
 
       {/* Main Content */}
